@@ -4,7 +4,7 @@ import notecontext from "../context/notes/NotesContext"
 
 const AddNote = () => {
     const context = useContext(notecontext);
-    const {notes, addNote} = context;
+    const {addNote} = context;
     const [note, setNote] = useState({title: "", description: "", tag: ""});
     
     const handleClick = (e)=>{
@@ -17,8 +17,8 @@ const AddNote = () => {
     }
 
   return (
-    <div className="container my-3">
-        <h1>Add a Note</h1>
+    <div className="container my-3 qb-add-note-form">
+      <h3 className="mb-3">Add a Note</h3> 
         <form>
           <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>

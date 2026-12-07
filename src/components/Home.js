@@ -1,17 +1,21 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Notes from './Notes';
+import Dashboard from './Dashboard';
 
 const Home = (props) => {
-  const { showAlert } = props;
+  const { showAlert, darkMode, toggleDarkMode } = props;
   const isLoggedIn = !!localStorage.getItem('token');
 
   return (
     <div className="home-page">
 
       {isLoggedIn ? (
-        <Notes showAlert={showAlert} />
+      <Dashboard
+  showAlert={showAlert}
+  darkMode={darkMode}
+  toggleDarkMode={toggleDarkMode}
+/>
       ) : (
         <>
           {/* Hero Section */}

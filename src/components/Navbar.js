@@ -1,9 +1,7 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
  
-
-
-function Navbar() {
+function Navbar({ darkMode, toggleDarkMode }) {
   let location = useLocation();
 
   return (
@@ -25,6 +23,20 @@ function Navbar() {
                 <Link className={`nav-link ${location.pathname === "/about"? "active": "" }`} to="/about">About</Link>
               </li>
             </ul>
+            {/* Global Dark Mode Toggle */}
+<button
+  type="button"
+  className="qb-navbar-theme-toggle me-3"
+  onClick={toggleDarkMode}
+  title={darkMode ? "Enable Light Mode" : "Enable Dark Mode"}
+  aria-label={darkMode ? "Enable Light Mode" : "Enable Dark Mode"}
+  aria-pressed={darkMode}
+>
+  <i className={darkMode ? "fas fa-sun" : "fas fa-moon"}></i>
+  <span className="ms-2">
+    {darkMode ? "Light Mode" : "Dark Mode"}
+  </span>
+</button>
             {!localStorage.getItem('token')?<form className="d-flex" role="search">
               <Link className="btn btn-primary mx-1" to="/login" role="button">Login</Link>
               <Link className="btn btn-primary mx-1" to="/signup" role="button">SignUp</Link>
