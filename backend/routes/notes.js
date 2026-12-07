@@ -52,13 +52,13 @@ router.put("/updatenote/:id",fetchUser, async (req, res) => {
     try{
       
     
-    const {title, description, tag} = req.body;
+    const { title, description, tag, pinned } = req.body;
     // create a newNote object
     const newNote = {};
     if(title){newNote.title =  title};
     if(description){newNote.description =  description};
     if(tag){newNote.tag =  tag};
-
+    if(typeof pinned === "boolean"){newNote.pinned = pinned};
     // find the note to be updated and update it
     let note = await Note.findById(req.params.id);
     if(!note){return res.status(404).send("Not Found")}
