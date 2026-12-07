@@ -1,98 +1,319 @@
+
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const { body, validationResult } = require("express-validator");
 const fetchUser = require("../middleware/fetchUser");
 
-// Route 1: Get all the notes using Get "/api/notes/getnotes". Login required
+// Validate note ID
+router.param("id", (req, res, next, id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({
+      error: "Invalid note ID"
+    });
+  }
+
+  next();
+});
+
+// Route 1: Fetch all notes
 router.get("/fetchallnotes", fetchUser, async (req, res) => {
   try {
-    const notes = await Note.find({ user: req.user.id });
+    const notes = await Note.find({
+      user: req.user.id
+    });
+
     res.json(notes);
-    
+
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({
+      error: "Internal server error"
+    });
   }
 });
 
-// Route 2: Add the notes using Post "/api/notes/addnote". Login required
-router.post("/addnotes",fetchUser,
+// Route 2: Add a new note
+router.post(
+  "/addnotes",
+  fetchUser,
   [
-    body("title", "Enter a valid Title").isLength({ min: 3 }),
-    body("description", "Descriptoin must be atleast 5 characters ").isLength({min: 5,}),
+    body("title", "Enter a valid title")
+      .isString()
+      .isLength({ min: 3 }),
+
+    body("description", "Description must be at least 5 characters")
+      .isString()
+      .isLength({ min: 5 }),
+
+    body("tag").optional().isString()
   ],
+
   async (req, res) => {
     try {
-      const { title, description, tag } = req.body;
-      // if there are errors, return bad request and the errors
       const errors = validationResult(req);
+
       if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
+        return res.status(400).json({
+          errors: errors.array()
+        });
       }
+
+      const { title, description, tag } = req.body;
+
       const note = new Note({
         title,
         description,
         tag,
-        user: req.user.id,
+        user: req.user.id
       });
+
       const savedNote = await note.save();
 
       res.json(savedNote);
 
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({
+        error: "Internal server error"
+      });
     }
-  },
+  }
 );
 
-// Route 3: Update an existing note using PUT "/api/notes/updatenote". Login required
-router.put("/updatenote/:id",fetchUser, async (req, res) => {
-    try{
-      
-    
-    const { title, description, tag, pinned } = req.body;
-    // create a newNote object
-    const newNote = {};
-    if(title){newNote.title =  title};
-    if(description){newNote.description =  description};
-    if(tag){newNote.tag =  tag};
-    if(typeof pinned === "boolean"){newNote.pinned = pinned};
-    // find the note to be updated and update it
-    let note = await Note.findById(req.params.id);
-    if(!note){return res.status(404).send("Not Found")}
+// Route 3: Edit or pin a note
+router.put(
+  "/updatenote/:id",
+  fetchUser,
+  [
+    body("title").optional().isString().isLength({ min: 3 }),
+    body("description").optional().isString().isLength({ min: 5 }),
+    body("tag").optional().isString()
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
 
-    if(note.user.toString() !== req.user.id){
-      return res.status(401).send("Not Allowed");
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          errors: errors.array()
+        });
+      }
+
+      const { title, description, tag, pinned } = req.body;
+
+      const newNote = {};
+
+      if (typeof title === "string") {
+        newNote.title = title;
+      }
+
+      if (typeof description === "string") {
+        newNote.description = description;
+      }
+
+      if (typeof tag === "string") {
+        newNote.tag = tag;
+      }
+
+      if (typeof pinned === "boolean") {
+        newNote.pinned = pinned;
+      }
+
+      const note = await Note.findOneAndUpdate(
+        {
+          _id: req.params.id,
+          user: req.user.id,
+          trashed: { $ne: true }
+        },
+        {
+          $set: newNote
+        },
+        {
+          new: true,
+          runValidators: true
+        }
+      );
+
+      if (!note) {
+        return res.status(404).json({
+          error: "Note not found or unavailable"
+        });
+      }
+
+      res.json({ note });
+
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal server error"
+      });
     }
-    note = await Note.findByIdAndUpdate(req.params.id, {$set: newNote}, {new:true})
-    res.json({note});
+  }
+);
+
+// Route 4: Move a note to Trash
+router.delete("/deletenote/:id", fetchUser, async (req, res) => {
+  try {
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        trashed: { $ne: true }
+      },
+      {
+        $set: {
+          trashed: true,
+          archived: false,
+          pinned: false,
+          deletedAt: new Date()
+        }
+      },
+      {
+        new: true
+      }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        error: "Note not found or already in Trash"
+      });
+    }
+
+    res.json({
+      Success: "Note moved to Trash",
+      note
+    });
 
   } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Internal server error" });
+    console.error(error);
+    res.status(500).json({
+      error: "Internal server error"
+    });
   }
-  })
-    
-  // Route 4: Deleting an existing note using DELETE "/api/notes/deletenote". Login required
-router.delete("/deletenote/:id",fetchUser, async (req, res) => {
-  try{
-    
-    // find the note to be deleted and delete it
-    let note = await Note.findById(req.params.id);
-    if(!note){return res.status(404).send("Not Found")}
+});
 
-    // Allow dletion only if user owns this note
-    if(note.user.toString() !== req.user.id){
-      return res.status(401).send("Not Allowed");
+// Route 5: Archive or unarchive a note
+router.put("/archivenote/:id", fetchUser, async (req, res) => {
+  try {
+    const { archived } = req.body;
+
+    if (typeof archived !== "boolean") {
+      return res.status(400).json({
+        error: "Archived must be true or false"
+      });
     }
-    note = await Note.findByIdAndDelete(req.params.id)
-    res.json({ "Success": "Note has been Deleted!!", note, note });
-    
+
+    const updates = {
+      archived
+    };
+
+    if (archived) {
+      updates.pinned = false;
+    }
+
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        trashed: { $ne: true }
+      },
+      {
+        $set: updates
+      },
+      {
+        new: true
+      }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        error: "Note not found or unavailable"
+      });
+    }
+
+    res.json({
+      Success: archived
+        ? "Note archived successfully"
+        : "Note unarchived successfully",
+      note
+    });
+
   } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Internal server error" });
+    console.error(error);
+    res.status(500).json({
+      error: "Internal server error"
+    });
   }
-  })
+});
+
+// Route 6: Restore a note from Trash
+router.put("/restorenote/:id", fetchUser, async (req, res) => {
+  try {
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        trashed: true
+      },
+      {
+        $set: {
+          trashed: false,
+          archived: false,
+          deletedAt: null
+        }
+      },
+      {
+        new: true
+      }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        error: "Note not found in Trash"
+      });
+    }
+
+    res.json({
+      Success: "Note restored successfully",
+      note
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Internal server error"
+    });
+  }
+});
+
+// Route 7: Permanently delete a note
+router.delete("/permanentdelete/:id", fetchUser, async (req, res) => {
+  try {
+    const note = await Note.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id,
+      trashed: true
+    });
+
+    if (!note) {
+      return res.status(404).json({
+        error: "Only notes in Trash can be permanently deleted"
+      });
+    }
+
+    res.json({
+      Success: "Note permanently deleted",
+      note
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Internal server error"
+    });
+  }
+});
+
 module.exports = router;
