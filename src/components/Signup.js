@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Signup = (props) => {
   const [crediantials, setCrediantials] = useState({ name: "", email: "", password: "", cpassword: "" });
@@ -36,31 +36,36 @@ const Signup = (props) => {
     setCrediantials({ ...crediantials, [e.target.name]: e.target.value })
   }
 
-  return (
-    <div className="container mt-3">
-      <h2 className="mb-3">Create an Account</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="name">Name</label>
-          <input type="text" className="form-control" id="name" name="name" onChange={onChange} required />
-        </div>
-        <div className="form-group">
-          <label htmlFor="email">Email address</label>
-          <input type="email" className="form-control" id="email" name="email" onChange={onChange} aria-describedby="emailHelp" required />
-          <small id="emailHelp" className="form-text text-muted">We'll never share your email with anyone else.</small>
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Password</label>
-          <input type="password" className="form-control" id="password" name="password" onChange={onChange} minLength={5} required />
-        </div>
-        <div className="form-group">
-          <label htmlFor="cpassword">Confirm Password</label>
-          <input type="password" className="form-control" id="cpassword" name="cpassword" onChange={onChange} minLength={5} required />
-        </div>
-        <button type="submit" className="btn btn-primary">Submit</button>
-      </form>
+    return (
+    <div className="auth-wrapper">
+      <div className="qb-card auth-card p-4">
+        <h3 className="mb-1">Create your account</h3>
+        <p className="text-muted mb-4">Start keeping your notes in one place</p>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label htmlFor="name" className="form-label">Name</label>
+            <input type="text" className="form-control" id="name" name="name" onChange={onChange} required />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="email" className="form-label">Email address</label>
+            <input type="email" className="form-control" id="email" name="email" onChange={onChange} required />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="password" className="form-label">Password</label>
+            <input type="password" className="form-control" id="password" name="password" onChange={onChange} minLength={5} required />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="cpassword" className="form-label">Confirm password</label>
+            <input type="password" className="form-control" id="cpassword" name="cpassword" onChange={onChange} minLength={5} required />
+          </div>
+          <button type="submit" className="btn btn-primary w-100">Sign up</button>
+        </form>
+        <p className="text-center text-muted mt-3 mb-0">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </div>
     </div>
-  )
+  );
 }
 
-export default Signup
+export default Signup;

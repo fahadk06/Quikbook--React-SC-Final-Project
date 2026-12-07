@@ -7,7 +7,7 @@ function Navbar() {
   let location = useLocation();
 
   return (
-      <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+      <nav className="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm" style={{ backgroundColor: "#000000" }}>
         <div className="container-fluid">
           {/* <a className="navbar-brand" href="#">Navbar</a> */}
           <Link className="navbar-brand" to="/">Quickbook</Link>

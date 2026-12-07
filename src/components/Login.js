@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Login = (props) => {
   const [crediantials, setCrediantials] = useState({ email: "", password: "" });
@@ -29,21 +29,26 @@ const Login = (props) => {
     setCrediantials({ ...crediantials, [e.target.name]: e.target.value })
   }
 
-  return (
-    <div className="container mt-3">
-      <h2 className="mb-3">Login to continue to QuickBook</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="email">Email address</label>
-          <input type="email" className="form-control" value={crediantials.email} onChange={onChange} id="email" name="email" aria-describedby="emailHelp" required />
-          <small id="emailHelp" className="form-text text-muted">We'll never share your email with anyone else.</small>
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Password</label>
-          <input type="password" className="form-control" value={crediantials.password} onChange={onChange} name="password" id="password" required />
-        </div>
-        <button type="submit" className="btn btn-primary">Submit</button>
-      </form>
+    return (
+    <div className="auth-wrapper">
+      <div className="qb-card auth-card p-4">
+        <h3 className="mb-1">Welcome back</h3>
+        <p className="text-muted mb-4">Log in to see your notes</p>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label htmlFor="email" className="form-label">Email address</label>
+            <input type="email" className="form-control" value={crediantials.email} onChange={onChange} id="email" name="email" required />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="password" className="form-label">Password</label>
+            <input type="password" className="form-control" value={crediantials.password} onChange={onChange} id="password" name="password" required />
+          </div>
+          <button type="submit" className="btn btn-primary w-100">Log in</button>
+        </form>
+        <p className="text-center text-muted mt-3 mb-0">
+          New to QuickBook? <Link to="/signup">Create an account</Link>
+        </p>
+      </div>
     </div>
   );
 };
