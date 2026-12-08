@@ -5,8 +5,21 @@ const { body, validationResult } = require('express-validator');
 const bcrypt = require('bcryptjs');
 var jwt = require('jsonwebtoken');
 var fetchUser = require('../middleware/fetchUser');
+const { rateLimit } = require("express-rate-limit");
 
 const JWT_SECRET = process.env.JWT_SECRET;
+
+const vaultUnlockLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    success: false,
+    error: "Too many attempts. Please try again after 15 minutes."
+  }
+});
 
 // Route 1: Create a user using POST "/api/auth". No login required
 router.post('/', [
@@ -88,5 +101,81 @@ router.post('/getuser', fetchUser, async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 });
+
+
+// Route 4: Unlock Private Notes using account password
+router.post(
+  "/unlockvault",
+  fetchUser,
+  vaultUnlockLimiter,
+  async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store");
+
+      const { password } = req.body || {};
+
+      if (
+        typeof password !== "string" ||
+        password.length === 0 ||
+        password.length > 1024
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "Please enter your account password"
+        });
+      }
+
+      const user = await User.findById(req.user.id);
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          error: "User not found"
+        });
+      }
+
+      const passwordMatch = await bcrypt.compare(
+        password,
+        user.password
+      );
+
+      if (!passwordMatch) {
+        return res.status(401).json({
+          success: false,
+          error: "Incorrect password"
+        });
+      }
+
+      // Generate temporary Private Notes access token
+      const vaultToken = jwt.sign(
+        {
+          purpose: "private-notes",
+          userId: user.id
+        },
+        JWT_SECRET,
+        {
+          algorithm: "HS256",
+          expiresIn: "5m"
+        }
+      );
+
+      res.json({
+        success: true,
+        message: "Private Notes unlocked successfully",
+        vaultToken,
+        expiresIn: 300
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        error: "Internal server error"
+      });
+    }
+  }
+);
+
 
 module.exports = router;

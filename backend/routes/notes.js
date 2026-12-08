@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const { body, validationResult } = require("express-validator");
 const fetchUser = require("../middleware/fetchUser");
+const fetchVault = require("../middleware/fetchVault");
 
 // Validate note ID
 router.param("id", (req, res, next, id) => {
@@ -21,7 +22,8 @@ router.param("id", (req, res, next, id) => {
 router.get("/fetchallnotes", fetchUser, async (req, res) => {
   try {
     const notes = await Note.find({
-      user: req.user.id
+      user: req.user.id,
+      isPrivate: { $ne: true }
     });
 
     res.json(notes);
@@ -125,6 +127,7 @@ router.put(
         {
           _id: req.params.id,
           user: req.user.id,
+          isPrivate: { $ne: true },
           trashed: { $ne: true }
         },
         {
@@ -160,6 +163,7 @@ router.delete("/deletenote/:id", fetchUser, async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
+        isPrivate: { $ne: true },
         trashed: { $ne: true }
       },
       {
@@ -217,6 +221,7 @@ router.put("/archivenote/:id", fetchUser, async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
+        isPrivate: { $ne: true },
         trashed: { $ne: true }
       },
       {
@@ -255,6 +260,7 @@ router.put("/restorenote/:id", fetchUser, async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
+        isPrivate: { $ne: true },
         trashed: true
       },
       {
@@ -294,6 +300,7 @@ router.delete("/permanentdelete/:id", fetchUser, async (req, res) => {
     const note = await Note.findOneAndDelete({
       _id: req.params.id,
       user: req.user.id,
+      isPrivate: { $ne: true },
       trashed: true
     });
 
@@ -315,5 +322,199 @@ router.delete("/permanentdelete/:id", fetchUser, async (req, res) => {
     });
   }
 });
+
+
+// Route 8: Make a note private
+router.put("/makeprivate/:id", fetchUser, async (req, res) => {
+  try {
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        isPrivate: { $ne: true },
+        trashed: { $ne: true }
+      },
+      {
+        $set: {
+          isPrivate: true,
+          pinned: false,
+          archived: false
+        }
+      },
+      {
+        new: true
+      }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        error: "Note not found or already private"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Note moved to Private Notes successfully"
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Internal server error"
+    });
+  }
+});
+
+
+// Route 9: Fetch private notes
+router.get(
+  "/fetchprivatenotes",
+  fetchUser,
+  fetchVault,
+  async (req, res) => {
+    try {
+      const notes = await Note.find({
+        user: req.user.id,
+        isPrivate: true,
+        trashed: { $ne: true }
+      }).sort({ date: -1 });
+
+      res.json(notes);
+
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal server error"
+      });
+    }
+  }
+);
+
+
+// Route 10: Unhide a private note
+router.put(
+  "/unhide/:id",
+  fetchUser,
+  fetchVault,
+  async (req, res) => {
+    try {
+      const note = await Note.findOneAndUpdate(
+        {
+          _id: req.params.id,
+          user: req.user.id,
+          isPrivate: true,
+          trashed: { $ne: true }
+        },
+        {
+          $set: {
+            isPrivate: false
+          }
+        },
+        {
+          new: true
+        }
+      );
+
+      if (!note) {
+        return res.status(404).json({
+          error: "Private note not found"
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Note moved back to All Notes",
+        note
+      });
+
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal server error"
+      });
+    }
+  }
+);
+
+
+// Route 11: Edit a private note
+router.put(
+  "/updateprivatenote/:id",
+  fetchUser,
+  fetchVault,
+  [
+    body("title").optional().isString().isLength({ min: 3 }),
+    body("description").optional().isString().isLength({ min: 5 }),
+    body("tag").optional().isString()
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          errors: errors.array()
+        });
+      }
+
+      const { title, description, tag } = req.body;
+
+      const updates = {};
+
+      if (typeof title === "string") {
+        updates.title = title;
+      }
+
+      if (typeof description === "string") {
+        updates.description = description;
+      }
+
+      if (typeof tag === "string") {
+        updates.tag = tag;
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+          error: "No valid fields provided"
+        });
+      }
+
+      const note = await Note.findOneAndUpdate(
+        {
+          _id: req.params.id,
+          user: req.user.id,
+          isPrivate: true,
+          trashed: { $ne: true }
+        },
+        {
+          $set: updates
+        },
+        {
+          new: true,
+          runValidators: true
+        }
+      );
+
+      if (!note) {
+        return res.status(404).json({
+          error: "Private note not found"
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Private note updated successfully",
+        note
+      });
+
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal server error"
+      });
+    }
+  }
+);
+
 
 module.exports = router;
