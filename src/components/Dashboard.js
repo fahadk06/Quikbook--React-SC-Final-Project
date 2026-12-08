@@ -2,6 +2,7 @@
 import React, { useContext, useState } from "react";
 import notecontext from "../context/notes/NotesContext";
 import Notes from "./Notes";
+import PrivateNotes from "./PrivateNotes";
 import "./Dashboard.css";
 
 const Dashboard = ({
@@ -12,11 +13,14 @@ const Dashboard = ({
   const { notes } = useContext(notecontext);
 
   const [activeView, setActiveView] = useState("dashboard");
-  // Dark Mode preference
 
+  // Exclude private notes from dashboard statistics
+  const regularNotes = notes.filter(
+    (note) => !note.isPrivate
+  );
 
   // Calculate dynamic statistics
-  const activeNotes = notes.filter(
+  const activeNotes = regularNotes.filter(
     (note) => !note.archived && !note.trashed
   );
 
@@ -26,11 +30,11 @@ const Dashboard = ({
     (note) => note.pinned
   ).length;
 
-  const archivedNotes = notes.filter(
+  const archivedNotes = regularNotes.filter(
     (note) => note.archived && !note.trashed
   ).length;
 
-  const trashedNotes = notes.filter(
+  const trashedNotes = regularNotes.filter(
     (note) => note.trashed
   ).length;
 
@@ -52,6 +56,11 @@ const Dashboard = ({
       label: "Pinned Notes",
       icon: "fas fa-thumbtack",
       count: pinnedNotes
+    },
+    {
+      id: "private",
+      label: "Private Notes",
+      icon: "fas fa-lock"
     },
     {
       id: "archive",
@@ -99,6 +108,7 @@ const Dashboard = ({
     }
   ];
 
+  // Dynamic page details
   const pageDetails = {
     all: {
       title: "All Notes",
@@ -108,6 +118,11 @@ const Dashboard = ({
     pinned: {
       title: "Pinned Notes",
       description: "Quick access to your important notes."
+    },
+
+    private: {
+      title: "Private Notes",
+      description: "Keep your personal notes password-protected."
     },
 
     archive: {
@@ -165,24 +180,37 @@ const Dashboard = ({
           PREFERENCES
         </p>
 
-       <button
-  type="button"
-  className="qb-sidebar-link qb-theme-button"
-  onClick={toggleDarkMode}
-  aria-pressed={darkMode}
->
-  <i className={darkMode ? "fas fa-sun" : "fas fa-moon"}></i>
-
-  <span>
-    {darkMode ? "Light Mode" : "Dark Mode"}
-  </span>
-
-  <span className={`qb-theme-switch ${darkMode ? "enabled" : ""}`}>
-    <span className="qb-theme-switch-knob"></span>
-  </span>
-</button>
-
+        {/* Dark Mode toggle */}
         <button
+          type="button"
+          className="qb-sidebar-link qb-theme-button"
+          onClick={toggleDarkMode}
+          aria-pressed={darkMode}
+        >
+
+          <i
+            className={
+              darkMode ? "fas fa-sun" : "fas fa-moon"
+            }
+          ></i>
+
+          <span>
+            {darkMode ? "Light Mode" : "Dark Mode"}
+          </span>
+
+          <span
+            className={`qb-theme-switch ${
+              darkMode ? "enabled" : ""
+            }`}
+          >
+            <span className="qb-theme-switch-knob"></span>
+          </span>
+
+        </button>
+
+        {/* User profile */}
+        <button
+          type="button"
           className="qb-sidebar-link"
           disabled
         >
@@ -221,6 +249,7 @@ const Dashboard = ({
                 </p>
 
                 <button
+                  type="button"
                   className="btn btn-light"
                   onClick={() => {
                     document
@@ -289,16 +318,22 @@ const Dashboard = ({
           </div>
         )}
 
-        {/* Notes component */}
+        {/* Regular Notes or Private Notes */}
         <section
           id="qb-notes-section"
           className="qb-notes-section"
         >
 
-          <Notes
-            showAlert={showAlert}
-            view={activeView}
-          />
+          {activeView === "private" ? (
+            <PrivateNotes
+              showAlert={showAlert}
+            />
+          ) : (
+            <Notes
+              showAlert={showAlert}
+              view={activeView}
+            />
+          )}
 
         </section>
 

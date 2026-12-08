@@ -1067,3 +1067,240 @@ body:has(.qb-dashboard) .navbar {
 .qb-sidebar {
   margin-top: 0 !important;
 }
+
+/* ==============================
+   PRIVATE NOTES VAULT
+================================ */
+
+.qb-vault-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 450px;
+  padding: 30px 15px;
+}
+
+.qb-vault-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 35px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.qb-vault-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #e8efff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.qb-vault-card h2 {
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.qb-vault-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.qb-vault-card .form-control {
+  min-height: 46px;
+}
+
+.qb-vault-card .btn-primary {
+  min-height: 45px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.qb-private-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  background: #ede9fe;
+  color: #7c3aed;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qb-private-notes .note-desc {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Private Notes Dark Mode */
+
+body.qb-dark-mode .qb-vault-card {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.qb-dark-mode .qb-vault-card p {
+  color: #94a3b8;
+}
+
+body.qb-dark-mode .qb-vault-icon {
+  background: #263c60;
+  color: #93c5fd;
+}
+
+body.qb-dark-mode .qb-private-badge {
+  background: #3b285f;
+  color: #c4b5fd;
+}
+
+body.qb-dark-mode .qb-vault-card .form-control,
+body.qb-dark-mode .qb-private-notes .form-control {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+body.qb-dark-mode .qb-vault-card .form-control::placeholder {
+  color: #94a3b8;
+}
+
+/* Responsive Private Notes interface */
+
+@media (max-width: 576px) {
+  .qb-vault-card {
+    padding: 24px;
+  }
+
+  .qb-vault-container {
+    min-height: 350px;
+  }
+}
+
+/* =====================================
+   TXT FILE IMPORT FEATURE
+===================================== */
+
+.qb-add-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.qb-import-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.qb-import-button:hover {
+  transform: translateY(-2px);
+}
+
+.qb-note-textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Imported file information */
+
+.qb-imported-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  color: #1e40af;
+}
+
+.qb-imported-file > i:first-child {
+  font-size: 24px;
+}
+
+.qb-imported-file strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.qb-imported-file small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Preserve multiline note formatting */
+
+.note-desc {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Dark Mode compatibility */
+
+body.qb-dark-mode .qb-import-button {
+  color: #93c5fd;
+  border-color: #60a5fa;
+}
+
+body.qb-dark-mode .qb-import-button:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+body.qb-dark-mode .qb-imported-file {
+  background: #172554;
+  border-color: #1e40af;
+  color: #bfdbfe;
+}
+
+body.qb-dark-mode .qb-imported-file small {
+  color: #94a3b8;
+}
+
+body.qb-dark-mode .qb-note-textarea {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+body.qb-dark-mode .qb-note-textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Responsive design */
+
+@media (max-width: 576px) {
+  .qb-add-note-header {
+    align-items: flex-start;
+  }
+
+  .qb-import-button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+}
