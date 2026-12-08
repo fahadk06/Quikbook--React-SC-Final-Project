@@ -40,6 +40,12 @@ const NotesSchema = new Schema({
     default: false
   },
 
+  // Private Notes functionality
+  isPrivate: {
+    type: Boolean,
+    default: false
+  },
+
   // Date when the note was moved to Trash
   deletedAt: {
     type: Date,
