@@ -2,6 +2,7 @@
 import React, { useContext, useState } from "react";
 import notecontext from "../context/notes/NotesContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import downloadNote from "../utils/downloadNote";
 
 import {
   faTrashCan,
@@ -11,7 +12,9 @@ import {
 import {
   faThumbtack,
   faArchive,
-  faUndo
+  faUndo,
+  faLock,
+  faDownload
 } from "@fortawesome/free-solid-svg-icons";
 
 const Noteitem = (props) => {
@@ -22,7 +25,8 @@ const Noteitem = (props) => {
     pinNote,
     archiveNote,
     restoreNote,
-    permanentDeleteNote
+    permanentDeleteNote,
+    makePrivate
   } = context;
 
   const { note, updateNote, showAlert } = props;
@@ -41,14 +45,73 @@ const Noteitem = (props) => {
       if (success) {
         showAlert(message, "success");
       } else {
-        showAlert("Operation failed. Please try again.", "danger");
+        console.error("Note operation returned false");
+
+        showAlert(
+          "Operation failed. Please try again.",
+          "danger"
+        );
       }
     } catch (error) {
-      showAlert("Something went wrong.", "danger");
+      console.error("Note action failed:", error);
+
+      showAlert(
+        error.message || "Something went wrong.",
+        "danger"
+      );
     } finally {
       setBusy(false);
     }
   };
+
+  // Handle Make Private operation
+  const handleMakePrivate = () => {
+    if (busy) return;
+
+    if (typeof makePrivate !== "function") {
+      console.error(
+        "makePrivate is missing from NotesContext"
+      );
+
+      showAlert(
+        "Privacy function is not available.",
+        "danger"
+      );
+
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Hide this note? You will need your account password to access it."
+    );
+
+    if (confirmed) {
+      handleAction(
+        () => makePrivate(note._id),
+        "Note moved to Private Notes"
+      );
+    }
+  };
+
+  // Download note as TXT
+const handleDownload = () => {
+  try {
+    downloadNote(note);
+
+    showAlert(
+      "Note download started!",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Note download error:", error);
+
+    showAlert(
+      "Unable to download note.",
+      "danger"
+    );
+  }
+};
 
   // Reusable action button
   const actionButton = (icon, title, color, onClick) => (
@@ -204,6 +267,26 @@ const Noteitem = (props) => {
                   )}
                 </>
               )}
+
+              {/* Make Private action */}
+              {!note.trashed && !note.isPrivate && (
+                actionButton(
+                  faLock,
+                  "Make Private",
+                  "text-primary",
+                  handleMakePrivate
+                )
+              )}
+
+              {/* Download note as TXT */}
+{!note.trashed && !note.isPrivate && (
+  actionButton(
+    faDownload,
+    "Download as TXT",
+    "text-success",
+    handleDownload
+  )
+)}
 
               {/* Trashed note actions */}
               {note.trashed && (

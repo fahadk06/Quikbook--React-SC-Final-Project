@@ -3,7 +3,8 @@ import NotesContext from "./notes/NotesContext";
 import { useState } from "react";
 
 const NoteState = (props) => {
-  const host = "http://localhost:5000";
+  const host =
+    process.env.REACT_APP_API_URL || "http://localhost:5000";
 
   const [notes, setNotes] = useState([]);
 
@@ -24,7 +25,10 @@ const NoteState = (props) => {
       const json = await response.json();
 
       if (!response.ok) {
-        console.error(json.error || json.errors || "Request failed");
+        console.error(
+          json.error || json.errors || "Request failed"
+        );
+
         return null;
       }
 
@@ -47,12 +51,15 @@ const NoteState = (props) => {
     );
   };
 
-  // Get all notes
+  // Get all regular notes
   const getNotes = async () => {
     const json = await request("/fetchallnotes", "GET");
 
     if (Array.isArray(json)) {
-      setNotes(json);
+      setNotes(
+        json.filter((note) => !note.isPrivate)
+      );
+
       return true;
     }
 
@@ -179,6 +186,25 @@ const NoteState = (props) => {
     return false;
   };
 
+  // Move a regular note into Private Notes
+  const makePrivate = async (id) => {
+    const json = await request(
+      `/makeprivate/${id}`,
+      "PUT"
+    );
+
+    if (json?.success) {
+      setNotes((previousNotes) =>
+        previousNotes.filter((note) => note._id !== id)
+      );
+
+      return true;
+    }
+
+    return false;
+  };
+
+  // Single Context Provider
   return (
     <NotesContext.Provider
       value={{
@@ -190,7 +216,9 @@ const NoteState = (props) => {
         pinNote,
         archiveNote,
         restoreNote,
-        permanentDeleteNote
+        permanentDeleteNote,
+        makePrivate,
+        host
       }}
     >
       {props.children}

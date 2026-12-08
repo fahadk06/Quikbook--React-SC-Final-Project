@@ -1,38 +1,268 @@
-.App {
-  text-align: center;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --qb-primary: #4f46e5;
+  --qb-primary-dark: #4338ca;
+  --qb-bg: #f5f6fa;
+  --qb-card: #ffffff;
+  --qb-text: #1f2937;
+  --qb-muted: #6b7280;
+  --qb-border: #e5e7eb;
+  --qb-radius: 14px;
+  --qb-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+  --qb-shadow-hover: 0 10px 24px rgba(17, 24, 39, 0.12);
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: var(--qb-bg);
+  color: var(--qb-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+h1, h2, h3, h4, h5 { font-weight: 600; }
+
+.svg-inline--fa { cursor: pointer; }
+
+/* Cards */
+.qb-card, .card {
+  background: var(--qb-card);
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius);
+  box-shadow: var(--qb-shadow);
+}
+
+/* Buttons */
+.btn { border-radius: 10px; font-weight: 500; }
+.btn-primary { background-color: var(--qb-primary); border-color: var(--qb-primary); }
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--qb-primary-dark);
+  border-color: var(--qb-primary-dark);
+}
+
+/* Form inputs */
+.form-control { border-radius: 10px; border-color: var(--qb-border); padding: 0.6rem 0.9rem; }
+.form-control:focus {
+  border-color: var(--qb-primary);
+  box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.15);
+}
+
+/* Navbar */
+.qb-navbar { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+.qb-navbar .navbar-brand { font-weight: 700; letter-spacing: 0.3px; }
+.qb-navbar .nav-link.active { font-weight: 600; }
+
+/* Note cards */
+.note-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.note-card:hover { transform: translateY(-3px); box-shadow: var(--qb-shadow-hover); }
+.note-card.pinned { border-top: 3px solid var(--qb-primary); }
+.note-tag {
+  display: inline-block;
+  align-self: flex-start;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--qb-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+.note-desc { color: var(--qb-muted); white-space: pre-wrap; word-break: break-word; }
+
+/* Login and signup */
+.auth-wrapper { display: flex; justify-content: center; padding: 3rem 0; }
+.auth-card { width: 100%; max-width: 420px; }
+
+/* Alerts show as a floating message, so the page doesn't jump */
+.alert {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 1050;
+  min-width: 260px;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--qb-shadow-hover);
+}
+
+/* =========================================
+   GLOBAL QUICKBOOK DARK MODE
+========================================= */
+
+/* Navbar theme button */
+
+.qb-navbar-theme-toggle {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.App-link {
-  color: #61dafb;
+.qb-navbar-theme-toggle:hover {
+  background-color: #334155;
+  color: #ffffff;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+.qb-navbar-theme-toggle i {
+  color: #fbbf24;
+}
+
+/* Global Dark Mode variables */
+
+body.qb-dark-mode {
+  --qb-bg: #0f172a;
+  --qb-card: #1e293b;
+  --qb-text: #f1f5f9;
+  --qb-muted: #94a3b8;
+  --qb-border: #334155;
+  --qb-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --qb-shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.3);
+
+  --bs-body-bg: #0f172a;
+  --bs-body-color: #f1f5f9;
+  --bs-secondary-color: #94a3b8;
+  --bs-border-color: #334155;
+
+  background-color: #0f172a !important;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
+/* Public homepage */
+
+.qb-dark-mode .home-page {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+.qb-dark-mode .home-page h1,
+.qb-dark-mode .home-page h2,
+.qb-dark-mode .home-page h3,
+.qb-dark-mode .home-page h4,
+.qb-dark-mode .home-page h5 {
+  color: #f1f5f9;
+}
+
+.qb-dark-mode .home-page .lead {
+  color: #94a3b8 !important;
+}
+
+/* Global cards */
+
+.qb-dark-mode .card,
+.qb-dark-mode .qb-card,
+.qb-dark-mode .auth-card {
+  background-color: #1e293b !important;
+  color: #f1f5f9;
+  border-color: #334155 !important;
+}
+
+.qb-dark-mode .card-title {
+  color: #f1f5f9;
+}
+
+.qb-dark-mode .card-text {
+  color: #cbd5e1;
+}
+
+/* Bootstrap background utilities */
+
+.qb-dark-mode .bg-light,
+.qb-dark-mode .bg-white {
+  background-color: #1e293b !important;
+}
+
+.qb-dark-mode .text-dark {
+  color: #f1f5f9 !important;
+}
+
+.qb-dark-mode .text-muted {
+  color: #94a3b8 !important;
+}
+
+.qb-dark-mode .text-primary {
+  color: #818cf8 !important;
+}
+
+/* Homepage Login button */
+
+.qb-dark-mode .btn-outline-dark {
+  color: #f1f5f9;
+  border-color: #64748b;
+}
+
+.qb-dark-mode .btn-outline-dark:hover {
+  background-color: #334155;
+  border-color: #94a3b8;
+  color: #ffffff;
+}
+
+/* Login and Signup forms */
+
+.qb-dark-mode .auth-wrapper {
+  background-color: transparent;
+  color: #f1f5f9;
+}
+
+.qb-dark-mode .form-label {
+  color: #f1f5f9;
+}
+
+.qb-dark-mode .form-control,
+.qb-dark-mode .form-select {
+  background-color: #111827 !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.qb-dark-mode .form-control::placeholder {
+  color: #94a3b8;
+}
+
+.qb-dark-mode .form-control:focus {
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.qb-dark-mode .form-text {
+  color: #94a3b8;
+}
+
+/* Borders and separators */
+
+.qb-dark-mode .border,
+.qb-dark-mode .border-top,
+.qb-dark-mode .border-bottom {
+  border-color: #334155 !important;
+}
+
+/* Keep navbar black */
+
+.qb-dark-mode .navbar {
+  background-color: #000000 !important;
+}
+
+/* Responsive navbar theme button */
+
+@media (max-width: 991px) {
+  .qb-navbar-theme-toggle {
+    margin-top: 10px;
+    margin-bottom: 10px;
   }
-  to {
-    transform: rotate(360deg);
-  }
+}
+.qb-alert-wrapper {
+  display: contents;
 }

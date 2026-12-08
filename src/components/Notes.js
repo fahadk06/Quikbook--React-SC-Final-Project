@@ -105,6 +105,7 @@ const Notes = (props) => {
   const query = searchTerm.trim().toLowerCase();
 
   const filteredNotes = notes.filter((n) => {
+  if (n.isPrivate) return false;
     const matchesSearch =
       (n.title || "").toLowerCase().includes(query) ||
       (n.description || "").toLowerCase().includes(query) ||
